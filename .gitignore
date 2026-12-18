@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+release/
+
+# Runtime data (settings, preview cache, exports) created next to the app
+Splat Converter Data/
+*.log
+
+# Large user projects / converted files
+*.psht
+*.ply
+*.spz
+*.splat
+*.ksplat
+
+# Local scratch files
+_work/
+*.tmp
+*.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Splat Converter</title>
+  <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="vendor/supersplat-viewer.css" />
+</head>
+<body data-theme="system">
+  <div id="titlebar" class="titlebar">
+    <div class="titlebar-left">
+      <div class="app-mark" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18">
+          <circle cx="10" cy="5" r="2.1" fill="currentColor" opacity=".9"/>
+          <circle cx="5.2" cy="13.4" r="2.1" fill="currentColor" opacity=".55"/>
+          <circle cx="14.8" cy="13.4" r="2.1" fill="currentColor" opacity=".55"/>
+          <circle cx="10" cy="10.4" r="1.25" fill="currentColor" opacity=".35"/>
+        </svg>
+      </div>
+      <span class="app-title">Splat Converter</span>
+      <span id="title-file" class="title-file"></span>
+    </div>
+  </div>
+
+  <div class="shell">
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-top">
+        <button class="nav-item is-active" data-page="project" type="button">
+          <span class="nav-icon" data-icon="folder"></span><span>Project</span>
+        </button>
+        <button class="nav-item" data-page="preview" type="button">
+          <span class="nav-icon" data-icon="eye"></span><span>Preview</span>
+        </button>
+        <button class="nav-item" data-page="export" type="button">
+          <span class="nav-icon" data-icon="export"></span><span>Export</span>
+        </button>
+        <button class="nav-item" data-page="settings" type="button">
+          <span class="nav-icon" data-icon="gear"></span><span>Settings</span>
+        </button>
+      </div>
+      <div class="nav-bottom">
+        <button id="nav-open" class="nav-open" type="button">
+          <span class="nav-icon" data-icon="open"></span>
+          <span>Open file</span>
+        </button>
+        <div class="nav-meta">
+          <span id="nav-version">v0.1</span>
+          <span class="dot"></span>
+          <button id="nav-data-dir" class="linklike" type="button">Data folder</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="main">
+      <section class="page is-visible" id="page-project">
+        <header class="page-head">
+          <div>
+            <h1>Project</h1>
+            <p class="sub">Open a Postshot project or a Gaussian-splat file.</p>
+          </div>
+        </header>
+
+        <div id="dropzone" class="card dropzone" tabindex="0" role="button" aria-label="Open a project or splat file">
+          <div class="dropzone-icon" data-icon="folder-open"></div>
+          <div class="dropzone-title">Open a project or splat file</div>
+          <div class="dropzone-sub">Drag a file here, or choose one from disk.</div>
+          <div class="dropzone-actions">
+            <button id="btn-open" class="button primary" type="button">Choose file…</button>
+          </div>
+          <div class="dropzone-formats">.psht &nbsp; .ply &nbsp; .spz &nbsp; .splat &nbsp; .ksplat</div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <h2>File</h2>
+              <span id="file-badge" class="badge neutral">No file</span>
+            </div>
+            <dl class="kv" id="file-kv">
+              <dt>Name</dt><dd id="file-name">—</dd>
+              <dt>Type</dt><dd id="file-type">—</dd>
+              <dt>Size</dt><dd id="file-size">—</dd>
+              <dt>Location</dt><dd id="file-path" class="truncate">—</dd>
+            </dl>
+            <div class="card-actions">
+              <button id="btn-reveal" class="button" type="button" disabled>Show in folder</button>
+              <button id="btn-postshot" class="button" type="button" disabled>Open in Postshot</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Splat data</h2>
+              <span id="splat-badge" class="badge neutral">—</span>
+            </div>
+            <dl class="kv">
+              <dt>Splats</dt><dd id="splat-count">—</dd>
+              <dt>Source count</dt><dd id="splat-stored">—</dd>
+              <dt>SH degree</dt><dd id="splat-sh">—</dd>
+              <dt>Bounds</dt><dd id="splat-bounds">—</dd>
+            </dl>
+            <div id="reader-note" class="note hidden"></div>
+          </div>
+        </div>
+
+        <div class="card recent-card">
+          <div class="card-head">
+            <h2>Recent</h2>
+            <button id="btn-clear-recent" class="linklike" type="button">Clear</button>
+          </div>
+          <div id="recent-list" class="recent-list">
+            <div class="empty-row">No recent files.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-preview">
+        <div class="preview-wrap">
+          <div id="viewer" class="viewer" aria-label="3D splat preview"></div>
+
+          <div class="viewer-toolbar">
+            <button id="btn-fit" class="button icon" type="button" title="Frame scene">
+              <span data-icon="frame"></span>
+            </button>
+            <button id="btn-reset-camera" class="button icon" type="button" title="Reset camera">
+              <span data-icon="reset"></span>
+            </button>
+            <div class="toolbar-sep"></div>
+            <label class="compact-field" title="Scene scale">
+              <span>Scene</span>
+              <input id="preview-scale" type="range" min="0.25" max="3" step="0.05" value="1" />
+              <output id="preview-scale-out">1.00×</output>
+            </label>
+            <div class="toolbar-sep"></div>
+            <label class="compact-field" title="Background">
+              <span>Background</span>
+              <select id="preview-bg" class="select small">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="gradient">Gradient</option>
+                <option value="transparent">Transparent</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="viewer-stats" class="viewer-stats">
+            <span id="stat-splats">No scene</span>
+            <span id="stat-fps"></span>
+          </div>
+
+          <div id="viewer-empty" class="viewer-empty">
+            <div class="viewer-empty-icon" data-icon="eye"></div>
+            <div class="viewer-empty-title">Nothing to preview</div>
+            <div class="viewer-empty-sub">Open a project or splat file to begin.</div>
+            <button id="btn-open-preview" class="button primary" type="button">Open file…</button>
+          </div>
+
+          <div id="viewer-loading" class="viewer-loading hidden">
+            <div class="spinner"></div>
+            <div id="viewer-loading-text">Loading scene…</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-export">
+        <header class="page-head">
+          <div>
+            <h1>Export</h1>
+            <p class="sub">Write the loaded splat to a radiance-field format.</p>
+          </div>
+          <span id="export-source" class="badge neutral">No scene</span>
+        </header>
+
+        <div class="export-layout">
+          <div class="card format-card">
+            <div class="card-head"><h2>Format</h2></div>
+            <div class="format-list" id="format-list">
+              <button class="format-item is-selected" data-format="ply" type="button">
+                <div class="format-icon">PLY</div>
+                <div class="format-body">
+                  <div class="format-name">Gaussian PLY</div>
+                  <div class="format-desc">Lossless binary 3DGS. Widest Unreal/Unity/Blender plugin support.</div>
+                </div>
+              </button>
+              <button class="format-item" data-format="spz" type="button">
+                <div class="format-icon">SPZ</div>
+                <div class="format-body">
+                  <div class="format-name">SPZ</div>
+                  <div class="format-desc">Compressed Niantic splat (v2). Compact and widely compatible.</div>
+                </div>
+              </button>
+              <button class="format-item" data-format="splat" type="button">
+                <div class="format-icon">SPL</div>
+                <div class="format-body">
+                  <div class="format-name">SPLAT</div>
+                  <div class="format-desc">32-byte web splat records. No spherical harmonics.</div>
+                </div>
+              </button>
+              <button class="format-item" data-format="html" type="button">
+                <div class="format-icon">HTM</div>
+                <div class="format-body">
+                  <div class="format-name">HTML viewer</div>
+                  <div class="format-desc">Self-contained or folder-based browser scene.</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <div class="card-head">
+              <h2>Settings</h2>
+              <span id="format-heading" class="badge accent">PLY</span>
+            </div>
+            <div id="format-settings" class="form-grid"></div>
+          </div>
+        </div>
+
+        <div class="card output-card">
+          <div class="card-head"><h2>Output</h2></div>
+          <div class="output-row">
+            <input id="export-path" class="text-input" type="text" spellcheck="false" placeholder="Choose an output file…" />
+            <button id="btn-export-browse" class="button" type="button">Browse…</button>
+            <button id="btn-export" class="button primary" type="button" disabled>Export</button>
+          </div>
+          <div class="output-hint">The chosen format’s settings are applied on export.</div>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <header class="page-head">
+          <div>
+            <h1>Settings</h1>
+            <p class="sub">Application and preview preferences.</p>
+          </div>
+        </header>
+
+        <div class="settings-layout">
+          <div class="card">
+            <div class="card-head"><h2>Appearance</h2></div>
+            <div class="form-row">
+              <div class="form-label"><span>Theme</span><small>Follow Windows or choose a fixed theme.</small></div>
+              <div class="segmented" id="theme-segment">
+                <button data-theme-value="system" class="is-selected" type="button">System</button>
+                <button data-theme-value="light" type="button">Light</button>
+                <button data-theme-value="dark" type="button">Dark</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label"><span>Show grid in preview</span><small>Reference grid around the scene origin.</small></div>
+              <label class="switch"><input id="setting-grid" type="checkbox" /><span class="switch-track"></span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Preview</h2></div>
+            <div class="form-row">
+              <div class="form-label"><span>Maximum preview splats</span><small>0 loads every splat. Set a limit only for slower GPUs.</small></div>
+              <input id="setting-max-preview" class="text-input narrow" type="number" min="0" max="200000000" step="100000" />
+            </div>
+            <div class="form-row">
+              <div class="form-label"><span>Remember camera</span><small>Restore the last preview camera when reopening a file.</small></div>
+              <label class="switch"><input id="setting-remember-camera" type="checkbox" /><span class="switch-track"></span></label>
+            </div>
+            <div class="form-row">
+              <div class="form-label"><span>Coordinate system</span><small>How Y is interpreted when framing imported scenes.</small></div>
+              <select id="setting-coord" class="select">
+                <option value="y-up">Y up</option>
+                <option value="y-down">Y down</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Postshot</h2></div>
+            <div class="form-row">
+              <div class="form-label"><span>Postshot executable</span><small>Used only for the “Open in Postshot” action.</small></div>
+              <div class="inline-field">
+                <input id="setting-postshot" class="text-input" type="text" spellcheck="false" />
+                <button id="btn-postshot-browse" class="button" type="button">Browse…</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label"><span>Data folder</span><small>Settings and preview cache live here.</small></div>
+              <button id="btn-open-data" class="button" type="button">Open folder</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Postshot decoding</h2></div>
+            <div class="form-row">
+              <div class="form-label"><span>Include sky splats in exports</span><small>Generated background splats. The preview always shows the full Postshot scene; exports exclude them unless this is on.</small></div>
+              <label class="switch"><input id="setting-psht-sky" type="checkbox" /><span class="switch-track"></span></label>
+            </div>
+            <div class="form-row">
+              <div class="form-label"><span>Project data</span><small>Positions, rotation, scale, opacity and colour are read directly from the project's native float32 arrays.</small></div>
+              <button id="btn-psht-reload" class="button" type="button">Reload project</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Windows integration</h2></div>
+            <div class="form-row">
+              <div class="form-label"><span>Open with Splat Converter</span><small>Adds Splat Converter to the right-click “Open with” menu for .psht, .ply, .spz, .splat and .ksplat files. Windows still lets you choose it as the default.</small></div>
+              <button id="btn-register-assoc" class="button" type="button">Register</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>About</h2></div>
+            <div class="about-row">
+              <div class="app-mark large" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="28" height="28">
+                  <circle cx="10" cy="5" r="2.1" fill="currentColor" opacity=".9"/>
+                  <circle cx="5.2" cy="13.4" r="2.1" fill="currentColor" opacity=".55"/>
+                  <circle cx="14.8" cy="13.4" r="2.1" fill="currentColor" opacity=".55"/>
+                  <circle cx="10" cy="10.4" r="1.25" fill="currentColor" opacity=".35"/>
+                </svg>
+              </div>
+              <div>
+                <div class="about-title">Splat Converter <span class="muted">0.1.0</span></div>
+                <div class="about-sub">Desktop preview and conversion for radiance fields.</div>
+              </div>
+            </div>
+            <p class="about-note">Postshot project reading is experimental. Exporting a project through Postshot itself may require a paid Postshot license.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <div class="status-left">
+      <span id="status-text">Ready</span>
+    </div>
+    <div class="status-right">
+      <div id="progress" class="progress hidden"><div id="progress-fill" class="progress-fill"></div></div>
+      <span id="status-detail"></span>
+    </div>
+  </footer>
+
+  <div id="psht-choice" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="psht-choice-title">
+    <div class="modal">
+      <h2 id="psht-choice-title">Open Postshot project</h2>
+      <p id="psht-choice-text">This project contains edits. Choose whether to load the edited scene or the raw trained splats.</p>
+      <p class="modal-file" id="psht-choice-file"></p>
+      <div class="modal-actions">
+        <button id="psht-choice-edited" class="button primary" type="button">Use edited project</button>
+        <button id="psht-choice-raw" class="button" type="button">Use raw trained splats</button>
+        <button id="psht-choice-cancel" class="button" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

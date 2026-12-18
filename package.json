@@ -1,0 +1,64 @@
+{
+  "name": "splat-converter",
+  "version": "0.1.0",
+  "description": "Desktop preview and conversion tool for Postshot projects and Gaussian splats",
+  "main": "main.js",
+  "author": "RX_LOST",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RX-LOST/splat-converter.git"
+  },
+  "homepage": "https://github.com/RX-LOST/splat-converter#readme",
+  "bugs": {
+    "url": "https://github.com/RX-LOST/splat-converter/issues"
+  },
+  "scripts": {
+    "start": "electron .",
+    "build:viewer": "esbuild src/viewer/main.js --bundle --format=esm --outfile=src/vendor/viewer-splat.bundle.js --minify",
+    "dist": "electron-builder --win portable",
+    "pack": "electron-builder --win dir"
+  },
+  "devDependencies": {
+    "@mkkellogg/gaussian-splats-3d": "^0.4.7",
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.25.0",
+    "three": "^0.170.0"
+  },
+  "build": {
+    "appId": "com.splatconverter.app",
+    "productName": "Splat Converter",
+    "asar": true,
+    "asarUnpack": [
+      "src/psht/preview-worker.js",
+      "src/psht/reader.js",
+      "src/formats/export.js",
+      "src/formats/ksplat.js",
+      "src/formats/ply.js",
+      "src/formats/splat.js",
+      "src/formats/bounds.js"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "SplatConverter-${version}-portable.${ext}"
+    },
+    "portable": {
+      "artifactName": "SplatConverter-${version}-portable.${ext}"
+    }
+  },
+  "dependencies": {
+    "@playcanvas/supersplat-viewer": "^1.44.0",
+    "playcanvas": "^2.24.3"
+  }
+}
