@@ -7,11 +7,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/RX-LOST/splat-converter.git"
+    "url": "https://github.com/RX-LOST/Splat-Converter.git"
   },
-  "homepage": "https://github.com/RX-LOST/splat-converter#readme",
+  "homepage": "https://github.com/RX-LOST/Splat-Converter#readme",
   "bugs": {
-    "url": "https://github.com/RX-LOST/splat-converter/issues"
+    "url": "https://github.com/RX-LOST/Splat-Converter/issues"
   },
   "scripts": {
     "start": "electron .",
